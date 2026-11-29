@@ -1,0 +1,52 @@
+import { describe, expect, it, vi } from 'vitest'
+import { ApiError, apiFetch } from './client'
+
+function mockFetch(response: Response | Error) {
+  return vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(() =>
+      response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
+    )
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+
+describe('apiFetch', () => {
+  it('préfixe /api, envoie le JSON et le JWT', async () => {
+    const fetchSpy = mockFetch(json({ ok: true }))
+
+    await expect(
+      apiFetch('/auth/login', { method: 'POST', body: { a: 1 }, token: 'jwt' }),
+    ).resolves.toEqual({ ok: true })
+
+    expect(fetchSpy).toHaveBeenCalledWith('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer jwt' },
+      body: '{"a":1}',
+    })
+  })
+
+  it('transforme une erreur de l’API en ApiError avec son message', async () => {
+    mockFetch(json({ statusCode: 409, message: 'Cet email est déjà utilisé.' }, 409))
+
+    await expect(apiFetch('/auth/register')).rejects.toEqual(
+      new ApiError(409, 'Cet email est déjà utilisé.'),
+    )
+  })
+
+  it('assemble les messages de validation renvoyés sous forme de liste', async () => {
+    mockFetch(json({ statusCode: 400, message: ['Email invalide.', 'Trop court.'] }, 400))
+
+    await expect(apiFetch('/auth/register')).rejects.toThrow('Email invalide. Trop court.')
+  })
+
+  it('signale un serveur injoignable', async () => {
+    mockFetch(new TypeError('Failed to fetch'))
+
+    await expect(apiFetch('/auth/me')).rejects.toMatchObject({ status: 0 })
+  })
+})
