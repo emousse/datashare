@@ -30,12 +30,35 @@ docs/       architecture, modèle de données, contrat OpenAPI
 ## Lancer en développement
 
 ```bash
-cp .env.example .env          # puis adapter les valeurs
+cp .env.example .env          # puis adapter les valeurs (JWT_SECRET, DB_PASSWORD…)
 docker compose up -d db       # base PostgreSQL
 
-cd backend && npm install && npm run start:dev    # API sur http://localhost:3000/api
+cd backend && npm install
+npm run migration:run         # crée / met à jour les tables
+npm run start:dev             # API sur http://localhost:3000/api
+
 cd frontend && npm install && npm run dev         # front sur http://localhost:5173
 ```
+
+## Tests
+
+```bash
+cd backend && npm test            # tests unitaires
+cd backend && npm run test:e2e    # tests e2e (base lancée)
+cd frontend && npm test           # tests unitaires et de composants (Vitest)
+```
+
+## Base de données
+
+Le schéma est géré par des migrations TypeORM (`backend/src/database/migrations/`) :
+
+```bash
+npm run migration:generate -- src/database/migrations/NomDeLaMigration  # depuis les entités
+npm run migration:run      # applique les migrations en attente
+npm run migration:revert   # annule la dernière migration
+```
+
+Après une génération, ajouter la nouvelle classe dans `migrations/index.ts`.
 
 - Documentation interactive de l'API : http://localhost:3000/api/docs
 - État de l'API : http://localhost:3000/api/health
