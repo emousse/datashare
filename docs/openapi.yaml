@@ -44,6 +44,8 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '409':
           description: Email déjà utilisé
           content:
@@ -86,6 +88,24 @@ paths:
                 statusCode: 401
                 error: Unauthorized
                 message: Email ou mot de passe incorrect.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: 🔒 Utilisateur connecté
+      description: Permet au front de vérifier que son JWT est toujours valide (au rechargement de la page).
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Utilisateur correspondant au JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
   /files:
     get:
@@ -464,7 +484,7 @@ components:
 
     Error:
       type: object
-      required: [statusCode, error, message]
+      required: [statusCode, message]
       properties:
         statusCode:
           type: integer
@@ -495,6 +515,15 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Trop de tentatives (limite par adresse IP, protection contre la force brute)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            statusCode: 429
+            message: Trop de tentatives, réessayez dans une minute.
     Forbidden:
       description: Le fichier appartient à un autre utilisateur
       content:

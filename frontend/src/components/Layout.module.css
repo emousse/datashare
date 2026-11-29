@@ -1,0 +1,54 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* En-tête et pied de page : 1280 px max, centrés, 16 px de marge interne. */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.logo {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.copyright {
+  margin: 0;
+  font-family: var(--font-footer);
+  font-size: 16px;
+  line-height: 24px;
+  color: #fff;
+}
+
+.copyright sup {
+  font-size: 0.65em;
+}
