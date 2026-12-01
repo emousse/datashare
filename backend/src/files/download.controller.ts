@@ -24,8 +24,12 @@ import type { Response } from 'express';
 import { DownloadInfoDto, DownloadRequestDto } from './dto/download.dto';
 import { DownloadService } from './download.service';
 
-/** Tentatives de téléchargement autorisées par minute et par IP. */
-const DOWNLOAD_LIMIT_PER_MINUTE = 20;
+/**
+ * Tentatives de téléchargement autorisées par minute et par IP (20 par défaut).
+ * Réglable (DOWNLOAD_THROTTLE_LIMIT) pour les tests de charge uniquement.
+ */
+const downloadLimitPerMinute = (): number =>
+  Number(process.env.DOWNLOAD_THROTTLE_LIMIT ?? 20);
 
 /**
  * En-tête Content-Disposition pour un nom de fichier quelconque (accents…) :
@@ -58,7 +62,7 @@ export class DownloadController {
   @Post(':token')
   @HttpCode(HttpStatus.OK)
   @UseGuards(ThrottlerGuard)
-  @Throttle({ default: { limit: DOWNLOAD_LIMIT_PER_MINUTE, ttl: 60_000 } })
+  @Throttle({ default: { limit: downloadLimitPerMinute, ttl: 60_000 } })
   @ApiProduces('application/octet-stream')
   @ApiOkResponse({ description: 'Contenu du fichier' })
   @ApiUnauthorizedResponse({
