@@ -270,6 +270,8 @@ paths:
       description: |
         POST plutôt que GET pour transmettre le mot de passe dans le corps de la requête,
         et non dans l'URL (qui finit dans l'historique du navigateur et les logs).
+        Le fichier est envoyé en flux, toujours en pièce jointe (`attachment`, `nosniff`).
+        Limité à 20 tentatives par minute et par adresse IP.
       operationId: downloadFile
       security: []
       requestBody:
@@ -287,7 +289,12 @@ paths:
           description: Contenu du fichier
           headers:
             Content-Disposition:
-              description: 'attachment; filename="<nom d''origine>"'
+              description: |
+                attachment; filename="<nom en ASCII>"; filename*=UTF-8''<nom d'origine encodé>
+              schema:
+                type: string
+            X-Content-Type-Options:
+              description: nosniff (le navigateur ne devine jamais le type)
               schema:
                 type: string
           content:
@@ -296,7 +303,9 @@ paths:
                 type: string
                 format: binary
         '401':
-          description: Mot de passe manquant ou incorrect
+          description: |
+            Mot de passe manquant (« Ce fichier est protégé par un mot de passe. »)
+            ou incorrect (« Mot de passe incorrect. »)
           content:
             application/json:
               schema:
@@ -305,6 +314,8 @@ paths:
                 statusCode: 401
                 error: Unauthorized
                 message: Mot de passe incorrect.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '404':
           $ref: '#/components/responses/LinkNotFound'
         '410':
