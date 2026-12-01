@@ -7,7 +7,7 @@ import { StorageService } from '../storage/storage.service';
 import { StoredFile } from './file.entity';
 import { FilesController } from './files.controller';
 import { FilesService } from './files.service';
-import { UploadCleanupInterceptor } from './upload-cleanup.interceptor';
+import { UploadErrorsInterceptor } from './upload-errors.interceptor';
 import { createUploadOptions } from './upload.config';
 
 @Module({
@@ -23,6 +23,6 @@ import { createUploadOptions } from './upload.config';
     }),
   ],
   controllers: [FilesController],
-  providers: [FilesService, UploadCleanupInterceptor],
+  providers: [FilesService, UploadErrorsInterceptor],
 })
 export class FilesModule {}

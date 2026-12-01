@@ -30,7 +30,7 @@ import {
   MIN_EXPIRATION_DAYS,
 } from './files.constants';
 import { FilesService } from './files.service';
-import { UploadCleanupInterceptor } from './upload-cleanup.interceptor';
+import { UploadErrorsInterceptor } from './upload-errors.interceptor';
 
 export const NO_FILE_MESSAGE = 'Aucun fichier envoyé.';
 
@@ -43,8 +43,9 @@ export class FilesController {
 
   /** Téléverser un fichier (US01) et obtenir son lien de téléchargement. */
   @Post()
-  // L'ordre compte : UploadCleanupInterceptor enveloppe FileInterceptor.
-  @UseInterceptors(UploadCleanupInterceptor, FileInterceptor('file'))
+  // L'ordre compte : UploadErrorsInterceptor enveloppe FileInterceptor
+  // pour traduire ses erreurs.
+  @UseInterceptors(UploadErrorsInterceptor, FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
