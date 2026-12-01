@@ -189,15 +189,27 @@ paths:
     delete:
       tags: [Files]
       summary: 🔒 Supprimer un de mes fichiers (US06)
-      description: Suppression physique et irréversible du fichier et de ses métadonnées.
+      description: |
+        Suppression physique et irréversible du fichier et de ses métadonnées ;
+        le lien de téléchargement répond ensuite 404.
+        Un fichier appartenant à un autre utilisateur répond 404, comme un fichier
+        inexistant : l'API ne révèle pas son existence.
       operationId: deleteFile
       responses:
         '204':
           description: Fichier supprimé
+        '400':
+          description: Identifiant invalide (UUID v4 attendu)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                statusCode: 400
+                error: Bad Request
+                message: Identifiant de fichier invalide.
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/FileNotFound'
 
@@ -531,11 +543,15 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     FileNotFound:
-      description: Fichier introuvable
+      description: Fichier introuvable (inexistant ou appartenant à un autre utilisateur)
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+          example:
+            statusCode: 404
+            error: Not Found
+            message: Fichier introuvable.
     LinkNotFound:
       description: Lien invalide (aucun fichier pour ce token)
       content:
