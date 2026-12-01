@@ -1,7 +1,110 @@
+/* --- Accueil (maquette « Desktop - 2 ») --- */
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+}
+
 .title {
   margin: 0;
-  font-size: 28px;
-  font-weight: 400;
+  font-size: 30px;
+  font-weight: 300;
   line-height: 40px;
   text-align: center;
+}
+
+.halo {
+  display: flex;
+  padding: 24px;
+  border-radius: 50%;
+  background: rgba(47, 25, 13, 0.15);
+}
+
+.uploadButton {
+  display: flex;
+  padding: 24px;
+  border: none;
+  border-radius: 50%;
+  background: #100218;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.uploadButton:hover {
+  transform: scale(1.05);
+}
+
+/* --- Carte d'envoi (maquettes « Desktop - 1 » et « Desktop - 3 ») --- */
+.card {
+  align-items: center;
+  /* Toute la largeur disponible, au plus 480 px : un nom de fichier
+     long est tronqué (« … ») au lieu d'élargir la carte. */
+  width: 100%;
+  max-width: 480px;
+  padding: 24px 32px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.error {
+  width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.success {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.message {
+  margin: 0;
+  font-family: var(--font-footer);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.link {
+  display: block;
+  padding: 8px 16px;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-sm);
+  background: rgba(164, 153, 147, 0.1);
+  font-family: var(--font-footer);
+  line-height: 24px;
+  color: #d8640b;
+}
+
+.copied {
+  margin: -8px 0 0;
+  font-size: 14px;
+  color: var(--color-accent-strong);
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 24px 16px;
+  }
 }

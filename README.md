@@ -12,7 +12,7 @@ destinée aux freelances et aux petites entreprises.
 | Front-end | React 19 + Vite + TypeScript, React Router |
 | Back-end | NestJS 11 (Node.js 24) + TypeScript |
 | Base de données | PostgreSQL 17 (TypeORM) |
-| Stockage des fichiers | Système de fichiers local |
+| Stockage des fichiers | Système de fichiers local (`UPLOAD_DIR`, par défaut `backend/uploads/`) |
 
 ## Structure
 
@@ -47,6 +47,10 @@ cd backend && npm test            # tests unitaires
 cd backend && npm run test:e2e    # tests e2e (base lancée)
 cd frontend && npm test           # tests unitaires et de composants (Vitest)
 ```
+
+Les tests e2e utilisent une base séparée, `datashare_test` (créée automatiquement sur le
+même serveur PostgreSQL), et un dossier d'envoi temporaire : ils ne touchent jamais aux
+données de développement.
 
 ## Base de données
 

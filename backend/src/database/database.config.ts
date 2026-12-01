@@ -1,4 +1,5 @@
 import type { DataSourceOptions } from 'typeorm';
+import { StoredFile } from '../files/file.entity';
 import { User } from '../users/user.entity';
 import { migrations } from './migrations';
 
@@ -26,7 +27,7 @@ export function buildDataSourceOptions(env: Env): DataSourceOptions {
     username: required(env, 'DB_USER'),
     password: required(env, 'DB_PASSWORD'),
     database: required(env, 'DB_NAME'),
-    entities: [User],
+    entities: [User, StoredFile],
     migrations,
     // UUID générés par gen_random_uuid(), intégré à PostgreSQL ≥ 13 (aucune extension).
     uuidExtension: 'pgcrypto',

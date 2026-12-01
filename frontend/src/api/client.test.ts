@@ -30,6 +30,20 @@ describe('apiFetch', () => {
     })
   })
 
+  it('envoie un FormData tel quel, sans imposer de Content-Type (multipart)', async () => {
+    const fetchSpy = mockFetch(json({ id: 'f1' }, 201))
+    const form = new FormData()
+    form.append('expiresInDays', '3')
+
+    await apiFetch('/files', { method: 'POST', body: form, token: 'jwt' })
+
+    expect(fetchSpy).toHaveBeenCalledWith('/api/files', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer jwt' },
+      body: form,
+    })
+  })
+
   it('transforme une erreur de l’API en ApiError avec son message', async () => {
     mockFetch(json({ statusCode: 409, message: 'Cet email est déjà utilisé.' }, 409))
 

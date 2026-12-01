@@ -140,26 +140,21 @@ paths:
 
     post:
       tags: [Files]
-      summary: Téléverser un fichier (US01 ; anonyme en option US07)
+      summary: 🔒 Téléverser un fichier (US01)
       description: |
-        Avec un JWT, le fichier est rattaché à l'utilisateur (US01).
-        Sans JWT, l'envoi est anonyme (US07, option) : pas d'historique ni de suppression.
+        Le fichier est rattaché à l'utilisateur connecté (US01).
+        L'envoi anonyme (US07, optionnelle) n'est pas implémenté : sans JWT, réponse 401.
 
-        Limites : 1 Go maximum, extensions exécutables refusées (.exe, .bat, .cmd, .sh, .msi, .com, .scr, .js, .vbs, .ps1, .jar).
+        Limites : 1 Go maximum, fichier non vide, nom de 255 caractères maximum,
+        extensions exécutables refusées (.exe, .bat, .cmd, .sh, .msi, .com, .scr, .js, .vbs, .ps1, .jar).
+        Le champ `tags` (US08, optionnelle) n'est pas encore accepté.
       operationId: uploadFile
-      security:
-        - bearerAuth: []
-        - {}
       requestBody:
         required: true
         content:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/UploadRequest'
-            encoding:
-              tags:
-                style: form
-                explode: true
       responses:
         '201':
           description: Fichier enregistré, lien de téléchargement généré
@@ -169,6 +164,8 @@ paths:
                 $ref: '#/components/schemas/UploadResponse'
         '400':
           $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '413':
           description: Fichier trop volumineux (plus de 1 Go)
           content:
@@ -412,9 +409,7 @@ components:
           type: string
           format: password
           minLength: 6
-          description: (option, US09) Protège le téléchargement
-        tags:
-          $ref: '#/components/schemas/Tags'
+          description: Facultatif, protège le téléchargement
 
     UploadResponse:
       type: object
