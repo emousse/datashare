@@ -1,0 +1,19 @@
+.wrapper {
+  position: relative;
+}
+
+.select {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  display: flex;
+  transform: translateY(-50%);
+  color: var(--color-label);
+  pointer-events: none;
+}

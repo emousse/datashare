@@ -47,3 +47,11 @@
   filter: none;
   text-decoration: underline;
 }
+
+/* Bouton secondaire « Changer » de la maquette d'envoi. */
+.outline {
+  padding: 8px 12px;
+  background: none;
+  border-color: #ffa569;
+  color: var(--color-accent);
+}

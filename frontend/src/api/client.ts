@@ -20,14 +20,18 @@ const NETWORK_ERROR = 'Impossible de joindre le serveur. Réessaie dans un insta
 /**
  * Appelle l'API DataShare (`/api/...`) et renvoie le corps JSON.
  * Ajoute le JWT dans l'en-tête Authorization s'il est fourni.
+ * Un corps FormData (envoi de fichier) part tel quel en multipart.
  * @throws ApiError si le serveur répond une erreur ou est injoignable.
  */
 export async function apiFetch<T>(
   path: string,
   { method = 'GET', body, token }: RequestOptions = {},
 ): Promise<T> {
+  const isForm = body instanceof FormData
   const headers: Record<string, string> = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // Pour un FormData, le navigateur écrit lui-même le Content-Type
+  // multipart avec sa « frontière » (boundary) : ne surtout pas le fixer.
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
   let response: Response
@@ -35,7 +39,7 @@ export async function apiFetch<T>(
     response = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, NETWORK_ERROR)

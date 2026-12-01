@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router'
 import styles from './Button.module.css'
 
-type Variant = 'primary' | 'dark' | 'link'
+type Variant = 'primary' | 'outline' | 'dark' | 'link'
 
 type ButtonProps = {
   variant?: Variant
@@ -12,7 +12,7 @@ type ButtonProps = {
   children: ReactNode
 } & ButtonHTMLAttributes<HTMLButtonElement>
 
-/** Boutons de la maquette : primaire (orange), sombre (en-tête), lien (orange). */
+/** Boutons de la maquette : primaire, contour (« Changer »), sombre (en-tête), lien. */
 export default function Button({
   variant = 'primary',
   fullWidth = false,
