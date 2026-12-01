@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ApiError, apiFetch } from './client'
+import { ApiError, apiFetch, apiFetchBlob } from './client'
 
 function mockFetch(response: Response | Error) {
   return vi
@@ -42,6 +42,15 @@ describe('apiFetch', () => {
       headers: { Authorization: 'Bearer jwt' },
       body: form,
     })
+  })
+
+  it('renvoie le contenu binaire avec apiFetchBlob', async () => {
+    mockFetch(new Response('contenu', { status: 200 }))
+
+    const blob = await apiFetchBlob('/download/abc', { method: 'POST', body: {} })
+
+    // Le Blob de jsdom n'a pas .text() : on vérifie la taille du contenu reçu.
+    expect(blob.size).toBe('contenu'.length)
   })
 
   it('transforme une erreur de l’API en ApiError avec son message', async () => {

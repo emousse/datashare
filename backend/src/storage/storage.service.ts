@@ -1,7 +1,8 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
-import { mkdir, rm } from 'node:fs/promises';
+import { createReadStream, type ReadStream } from 'node:fs';
+import { access, mkdir, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 /** Une clé de stockage est toujours un UUID v4 généré par le serveur. */
@@ -43,6 +44,21 @@ export class StorageService implements OnModuleInit {
       throw new Error(`Clé de stockage invalide : ${key}`);
     }
     return join(this.directory, key);
+  }
+
+  /** Vrai si le fichier est présent sur le disque. */
+  async exists(key: string): Promise<boolean> {
+    try {
+      await access(this.pathOf(key));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Lecture en flux (le fichier n'est jamais chargé entier en mémoire). */
+  openReadStream(key: string): ReadStream {
+    return createReadStream(this.pathOf(key));
   }
 
   /** Supprime un fichier ; ne fait rien s'il n'existe déjà plus. */

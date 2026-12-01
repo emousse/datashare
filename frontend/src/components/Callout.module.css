@@ -1,0 +1,37 @@
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+}
+
+.callout > svg {
+  flex-shrink: 0;
+}
+
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.info {
+  border-color: #b1c9f5;
+  background: #e2ecff;
+  color: #2a3f72;
+}
+
+.warning {
+  border-color: #e6cbb5;
+  background: #fff5ed;
+  color: #aa642b;
+}
+
+.danger {
+  border-color: #e8a6a6;
+  background: #ffe2e2;
+  color: #9c3333;
+}

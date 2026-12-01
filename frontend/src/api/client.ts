@@ -23,10 +23,20 @@ const NETWORK_ERROR = 'Impossible de joindre le serveur. Réessaie dans un insta
  * Un corps FormData (envoi de fichier) part tel quel en multipart.
  * @throws ApiError si le serveur répond une erreur ou est injoignable.
  */
-export async function apiFetch<T>(
+export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await send(path, options)
+  return (response.status === 204 ? undefined : await response.json()) as T
+}
+
+/** Comme apiFetch, mais renvoie le contenu binaire (téléchargement de fichier). */
+export async function apiFetchBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  return (await send(path, options)).blob()
+}
+
+async function send(
   path: string,
-  { method = 'GET', body, token }: RequestOptions = {},
-): Promise<T> {
+  { method = 'GET', body, token }: RequestOptions,
+): Promise<Response> {
   const isForm = body instanceof FormData
   const headers: Record<string, string> = {}
   // Pour un FormData, le navigateur écrit lui-même le Content-Type
@@ -48,7 +58,7 @@ export async function apiFetch<T>(
   if (!response.ok) {
     throw new ApiError(response.status, await readErrorMessage(response))
   }
-  return (response.status === 204 ? undefined : await response.json()) as T
+  return response
 }
 
 /** Les erreurs NestJS ont un `message` texte, ou une liste pour la validation. */

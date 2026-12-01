@@ -5,6 +5,8 @@ import { AuthModule } from '../auth/auth.module';
 import { StorageModule } from '../storage/storage.module';
 import { StorageService } from '../storage/storage.service';
 import { StoredFile } from './file.entity';
+import { DownloadController } from './download.controller';
+import { DownloadService } from './download.service';
 import { FilesController } from './files.controller';
 import { FilesService } from './files.service';
 import { UploadErrorsInterceptor } from './upload-errors.interceptor';
@@ -22,7 +24,7 @@ import { createUploadOptions } from './upload.config';
       useFactory: createUploadOptions,
     }),
   ],
-  controllers: [FilesController],
-  providers: [FilesService, UploadErrorsInterceptor],
+  controllers: [FilesController, DownloadController],
+  providers: [FilesService, DownloadService, UploadErrorsInterceptor],
 })
 export class FilesModule {}
