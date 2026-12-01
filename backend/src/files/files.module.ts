@@ -9,6 +9,7 @@ import { DownloadController } from './download.controller';
 import { DownloadService } from './download.service';
 import { FilesController } from './files.controller';
 import { FilesService } from './files.service';
+import { PurgeService } from './purge.service';
 import { UploadErrorsInterceptor } from './upload-errors.interceptor';
 import { createUploadOptions } from './upload.config';
 
@@ -25,6 +26,11 @@ import { createUploadOptions } from './upload.config';
     }),
   ],
   controllers: [FilesController, DownloadController],
-  providers: [FilesService, DownloadService, UploadErrorsInterceptor],
+  providers: [
+    FilesService,
+    DownloadService,
+    PurgeService,
+    UploadErrorsInterceptor,
+  ],
 })
 export class FilesModule {}

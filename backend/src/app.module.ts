@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
 import { buildDataSourceOptions } from './database/database.config';
@@ -18,6 +19,8 @@ import { UsersModule } from './users/users.module';
     TypeOrmModule.forRootAsync({
       useFactory: () => buildDataSourceOptions(process.env),
     }),
+    // Tâches planifiées (purge quotidienne des fichiers expirés, US10).
+    ScheduleModule.forRoot(),
     HealthModule,
     UsersModule,
     AuthModule,
