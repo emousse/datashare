@@ -1,8 +1,9 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '../api/auth'
 import { ApiError } from '../api/client'
+import * as filesApi from '../api/files'
 import { renderApp } from '../test/renderApp'
 
 const user = { id: 'u1', email: 'lisa@datashare.fr', createdAt: '2026-11-29T10:00:00Z' }
@@ -15,6 +16,11 @@ async function fillForm(email: string, password: string, confirmation = password
 }
 
 describe('Page de création de compte (US03)', () => {
+  // Après connexion, « Mes fichiers » charge l'historique : on le simule vide.
+  beforeEach(() => {
+    vi.spyOn(filesApi, 'listMyFiles').mockResolvedValue([])
+  })
+
   it('refuse des mots de passe différents sans appeler l’API', async () => {
     const register = vi.spyOn(authApi, 'register')
     renderApp('/register')
@@ -34,7 +40,7 @@ describe('Page de création de compte (US03)', () => {
 
     await fillForm('lisa@datashare.fr', 'motdepasse123')
 
-    expect(await screen.findByRole('heading', { name: 'Mon espace' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Mes fichiers' })).toBeInTheDocument()
     expect(register).toHaveBeenCalledWith({
       email: 'lisa@datashare.fr',
       password: 'motdepasse123',

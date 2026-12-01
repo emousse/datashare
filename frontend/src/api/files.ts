@@ -13,6 +13,25 @@ export interface UploadResponse {
   expiresAt: string
 }
 
+export type FileStatusFilter = 'all' | 'active' | 'expired'
+
+export interface FileSummary {
+  id: string
+  originalName: string
+  mimeType: string
+  sizeBytes: number
+  uploadedAt: string
+  expiresAt: string
+  status: 'active' | 'expired'
+  downloadUrl: string
+  passwordProtected: boolean
+}
+
+/** US05 — GET /api/files?status=… : historique de l'utilisateur connecté. */
+export function listMyFiles(status: FileStatusFilter, token: string): Promise<FileSummary[]> {
+  return apiFetch<FileSummary[]>(`/files?status=${status}`, { token })
+}
+
 /** US01 — POST /api/files (multipart/form-data). */
 export function uploadFile(
   { file, expiresInDays, password }: UploadRequest,

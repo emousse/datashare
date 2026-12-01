@@ -1,13 +1,19 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '../api/auth'
 import { ApiError } from '../api/client'
+import * as filesApi from '../api/files'
 import { renderApp } from '../test/renderApp'
 
 const user = { id: 'u1', email: 'lisa@datashare.fr', createdAt: '2026-11-29T10:00:00Z' }
 
 describe('Page de connexion (US04)', () => {
+  // Après connexion, « Mes fichiers » charge l'historique : on le simule vide.
+  beforeEach(() => {
+    vi.spyOn(filesApi, 'listMyFiles').mockResolvedValue([])
+  })
+
   it('affiche les champs avec leurs libellés (accessibilité)', () => {
     renderApp('/login')
 
@@ -42,7 +48,7 @@ describe('Page de connexion (US04)', () => {
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'motdepasse123')
     await userEvent.click(screen.getByRole('button', { name: 'Connexion' }))
 
-    expect(await screen.findByRole('heading', { name: 'Mon espace' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Mes fichiers' })).toBeInTheDocument()
     expect(login).toHaveBeenCalledWith({ email: 'lisa@datashare.fr', password: 'motdepasse123' })
     expect(screen.getByRole('button', { name: 'Déconnexion' })).toBeInTheDocument()
   })
@@ -66,7 +72,7 @@ describe('Page de connexion (US04)', () => {
     await userEvent.type(screen.getByLabelText('Email'), 'lisa@datashare.fr')
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'motdepasse123')
     await userEvent.click(screen.getByRole('button', { name: 'Connexion' }))
-    await screen.findByRole('heading', { name: 'Mon espace' })
+    await screen.findByRole('heading', { name: 'Mes fichiers' })
 
     await userEvent.click(screen.getByRole('button', { name: 'Déconnexion' }))
 

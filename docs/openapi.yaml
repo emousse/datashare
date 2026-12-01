@@ -115,17 +115,11 @@ paths:
       parameters:
         - name: status
           in: query
-          description: Filtre des maquettes « Tous / Actifs / Expirés ». Par défaut, seuls les fichiers actifs (US06).
+          description: Filtre des maquettes « Tous / Actifs / Expirés ». Par défaut, seuls les fichiers actifs (règle de gestion US06). Une autre valeur donne 400.
           schema:
             type: string
             enum: [all, active, expired]
             default: active
-        - name: tag
-          in: query
-          description: (option, US08) Ne garder que les fichiers portant ce tag.
-          schema:
-            type: string
-            maxLength: 30
       responses:
         '200':
           description: Liste des fichiers de l'utilisateur, du plus récent au plus ancien
@@ -135,6 +129,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/FileSummary'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
 
@@ -441,7 +437,7 @@ components:
 
     FileSummary:
       type: object
-      required: [id, originalName, sizeBytes, uploadedAt, expiresAt, status, downloadUrl, passwordProtected, tags]
+      required: [id, originalName, mimeType, sizeBytes, uploadedAt, expiresAt, status, downloadUrl, passwordProtected]
       properties:
         id:
           type: string
@@ -468,8 +464,6 @@ components:
           format: uri
         passwordProtected:
           type: boolean
-        tags:
-          $ref: '#/components/schemas/Tags'
 
     DownloadInfo:
       type: object

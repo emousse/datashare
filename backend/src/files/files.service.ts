@@ -6,6 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { Repository } from 'typeorm';
 import { BCRYPT_ROUNDS } from '../auth/auth.service';
 import { StorageService } from '../storage/storage.service';
+import type { FileStatusFilter, FileSummaryDto } from './dto/file-list.dto';
 import { UploadFileDto } from './dto/upload-file.dto';
 import { UploadResponseDto } from './dto/upload-response.dto';
 import { StoredFile } from './file.entity';
@@ -83,6 +84,42 @@ export class FilesService {
       await this.storage.delete(file.filename);
       throw error;
     }
+  }
+
+  /**
+   * US05 — historique de l'utilisateur connecté, du plus récent au plus ancien.
+   * Le filtre sur le propriétaire est fait en SQL : impossible de voir les
+   * fichiers d'un autre utilisateur.
+   */
+  async listForOwner(
+    ownerId: string,
+    status: FileStatusFilter,
+  ): Promise<FileSummaryDto[]> {
+    const query = this.files
+      .createQueryBuilder('file')
+      // Chargé seulement pour savoir si le fichier est protégé, jamais renvoyé.
+      .addSelect('file.passwordHash')
+      .where('file.ownerId = :ownerId', { ownerId })
+      .orderBy('file.uploadedAt', 'DESC');
+
+    if (status === 'active') {
+      query.andWhere('file.expiresAt > now()');
+    } else if (status === 'expired') {
+      query.andWhere('file.expiresAt <= now()');
+    }
+
+    const now = Date.now();
+    return (await query.getMany()).map((file) => ({
+      id: file.id,
+      originalName: file.originalName,
+      mimeType: file.mimeType,
+      sizeBytes: file.sizeBytes,
+      uploadedAt: file.uploadedAt,
+      expiresAt: file.expiresAt,
+      status: file.expiresAt.getTime() > now ? 'active' : 'expired',
+      downloadUrl: this.downloadUrl(file.downloadToken),
+      passwordProtected: file.passwordHash !== null,
+    }));
   }
 
   /** Lien vers la page de téléchargement du front-end (US02). */
