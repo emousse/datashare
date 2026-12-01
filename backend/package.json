@@ -25,7 +25,9 @@
     "migration:run:prod": "typeorm -d dist/database/data-source.js migration:run",
     "test:cov:all": "jest --config jest.coverage.json --coverage --runInBand",
     "start:e2e": "ts-node test/prepare-e2e.ts && DB_NAME=datashare_test UPLOAD_DIR=uploads/e2e AUTH_THROTTLE_LIMIT=1000 DOWNLOAD_THROTTLE_LIMIT=1000 LOG_FORMAT=pretty nest start",
-    "start:perf": "npm run build && ts-node test/prepare-e2e.ts && DB_NAME=datashare_test UPLOAD_DIR=uploads/perf AUTH_THROTTLE_LIMIT=1000 DOWNLOAD_THROTTLE_LIMIT=1000000 LOG_FORMAT=json node dist/main"
+    "start:perf": "npm run build && ts-node test/prepare-e2e.ts && DB_NAME=datashare_test UPLOAD_DIR=uploads/perf AUTH_THROTTLE_LIMIT=1000 DOWNLOAD_THROTTLE_LIMIT=1000000 LOG_FORMAT=json node dist/main",
+    "demo:seed": "ts-node scripts/seed-demo.ts",
+    "start:demo": "DB_NAME=datashare_demo UPLOAD_DIR=uploads/demo LOG_FORMAT=pretty nest start"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
