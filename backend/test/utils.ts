@@ -37,7 +37,10 @@ export async function createTestApp({
   }
 
   const moduleRef = await builder.compile();
-  const app = moduleRef.createNestApplication<INestApplication<App>>();
+  // Journaux désactivés pendant les tests (une ligne par requête sinon).
+  const app = moduleRef.createNestApplication<INestApplication<App>>({
+    logger: false,
+  });
   configureApp(app);
   await app.init();
 

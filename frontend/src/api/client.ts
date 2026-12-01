@@ -15,7 +15,18 @@ interface RequestOptions {
   token?: string | null
 }
 
-const NETWORK_ERROR = 'Impossible de joindre le serveur. Réessaie dans un instant.'
+export const NETWORK_ERROR = 'Impossible de joindre le serveur. Réessaie dans un instant.'
+
+/**
+ * Émis quand l'API refuse un JWT (401) : session expirée (durée de vie 1 h)
+ * ou invalide. AuthProvider l'écoute pour déconnecter proprement.
+ */
+export const SESSION_EXPIRED_EVENT = 'datashare:session-expired'
+
+/** Signale une session refusée par l'API (seulement si un JWT avait été envoyé). */
+export function notifyIfSessionExpired(status: number, token?: string | null): void {
+  if (status === 401 && token) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+}
 
 /**
  * Appelle l'API DataShare (`/api/...`) et renvoie le corps JSON.
@@ -56,19 +67,26 @@ async function send(
   }
 
   if (!response.ok) {
+    notifyIfSessionExpired(response.status, token)
     throw new ApiError(response.status, await readErrorMessage(response))
   }
   return response
 }
 
+const GENERIC_ERROR = 'Une erreur est survenue. Réessaie dans un instant.'
+
 /** Les erreurs NestJS ont un `message` texte, ou une liste pour la validation. */
-async function readErrorMessage(response: Response): Promise<string> {
+export function errorMessageFrom(body: string): string {
   try {
-    const { message } = (await response.json()) as { message?: string | string[] }
+    const { message } = JSON.parse(body) as { message?: string | string[] }
     if (Array.isArray(message)) return message.join(' ')
     if (message) return message
   } catch {
     /* corps vide ou non JSON */
   }
-  return 'Une erreur est survenue. Réessaie dans un instant.'
+  return GENERIC_ERROR
+}
+
+async function readErrorMessage(response: Response): Promise<string> {
+  return errorMessageFrom(await response.text())
 }

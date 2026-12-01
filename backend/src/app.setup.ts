@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { requestLogger } from './common/request-logger';
 
 /**
  * Réglages communs à l'application et aux tests e2e,
@@ -7,6 +8,9 @@ import { ConfigService } from '@nestjs/config';
  */
 export function configureApp(app: INestApplication): void {
   const config = app.get(ConfigService);
+
+  // Une entrée de journal structurée par requête (route, code, durée, tailles).
+  app.use(requestLogger());
 
   // Toutes les routes de l'API commencent par /api (contrat OpenAPI).
   app.setGlobalPrefix('api');

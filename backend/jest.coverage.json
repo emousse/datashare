@@ -1,0 +1,15 @@
+{
+  "projects": ["<rootDir>", "<rootDir>/test/jest-e2e.json"],
+  "collectCoverageFrom": [
+    "src/**/*.ts",
+    "!src/main.ts",
+    "!src/database/data-source.ts",
+    "!src/database/migrations/**",
+    "!src/**/*.spec.ts"
+  ],
+  "coverageDirectory": "coverage",
+  "coverageReporters": ["text-summary", "text", "html", "json-summary"],
+  "coverageThreshold": {
+    "global": { "statements": 70, "branches": 70, "functions": 70, "lines": 70 }
+  }
+}

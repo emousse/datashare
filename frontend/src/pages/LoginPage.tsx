@@ -4,13 +4,14 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { hasErrors, validateLogin, type FieldErrors, type LoginForm } from '../auth/validation'
 import AuthCard from '../components/AuthCard'
+import Callout from '../components/Callout'
 import Button from '../components/Button'
 import TextField from '../components/TextField'
 import styles from './AuthForm.module.css'
 
 /** US04 — Connexion (maquette « Desktop - 6 »). */
 export default function LoginPage() {
-  const { status, login } = useAuth()
+  const { status, login, sessionExpired } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const redirectTo = (location.state as { from?: string } | null)?.from ?? '/mon-espace'
@@ -49,6 +50,9 @@ export default function LoginPage() {
   return (
     <AuthCard title="Connexion">
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
+        {sessionExpired && !serverError && (
+          <Callout tone="info">Ta session a expiré. Reconnecte-toi pour continuer.</Callout>
+        )}
         <p role="alert" className={styles.alert}>
           {serverError}
         </p>

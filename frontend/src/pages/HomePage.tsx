@@ -39,6 +39,8 @@ export default function HomePage() {
   const [passwordError, setPasswordError] = useState<string>()
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  /** Part du fichier déjà envoyée (0 à 1) : retour visuel pour les gros fichiers. */
+  const [progress, setProgress] = useState(0)
   const [uploaded, setUploaded] = useState<Uploaded | null>(null)
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const linkRef = useRef<HTMLAnchorElement>(null)
@@ -73,9 +75,14 @@ export default function HomePage() {
     }
 
     setSubmitting(true)
+    setProgress(0)
     setServerError('')
     try {
-      const result = await uploadFile({ file, expiresInDays: days, password }, token)
+      const result = await uploadFile(
+        { file, expiresInDays: days, password },
+        token,
+        setProgress,
+      )
       setUploaded({ file, days, result })
     } catch (error) {
       setServerError(error instanceof ApiError ? error.message : 'Une erreur est survenue.')
@@ -187,8 +194,17 @@ export default function HomePage() {
               {serverError}
             </p>
           )}
+          {submitting && (
+            <progress
+              className={styles.progress}
+              max={100}
+              value={Math.round(progress * 100)}
+              aria-label="Progression de l’envoi"
+            />
+          )}
           <Button type="submit" disabled={Boolean(fileError) || submitting}>
-            <UploadCloudIcon /> {submitting ? 'Téléversement…' : 'Téléverser'}
+            <UploadCloudIcon />{' '}
+            {submitting ? `Téléversement… ${Math.round(progress * 100)} %` : 'Téléverser'}
           </Button>
         </form>
       </AuthCard>
