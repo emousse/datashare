@@ -32,6 +32,11 @@ export function listMyFiles(status: FileStatusFilter, token: string): Promise<Fi
   return apiFetch<FileSummary[]>(`/files?status=${status}`, { token })
 }
 
+/** US06 — DELETE /api/files/:id : suppression définitive (204). */
+export function deleteFile(id: string, token: string): Promise<void> {
+  return apiFetch<void>(`/files/${encodeURIComponent(id)}`, { method: 'DELETE', token })
+}
+
 /** US01 — POST /api/files (multipart/form-data). */
 export function uploadFile(
   { file, expiresInDays, password }: UploadRequest,

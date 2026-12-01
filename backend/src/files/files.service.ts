@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
@@ -15,6 +20,7 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const MAX_NAME_LENGTH = 255;
 
 export const EMPTY_FILE_MESSAGE = 'Le fichier est vide.';
+export const FILE_NOT_FOUND_MESSAGE = 'Fichier introuvable.';
 export const NAME_TOO_LONG_MESSAGE = `Le nom du fichier ne doit pas dépasser ${MAX_NAME_LENGTH} caractères.`;
 
 /**
@@ -27,6 +33,8 @@ export function generateDownloadToken(): string {
 
 @Injectable()
 export class FilesService {
+  private readonly logger = new Logger(FilesService.name);
+
   constructor(
     @InjectRepository(StoredFile)
     private readonly files: Repository<StoredFile>,
@@ -120,6 +128,34 @@ export class FilesService {
       downloadUrl: this.downloadUrl(file.downloadToken),
       passwordProtected: file.passwordHash !== null,
     }));
+  }
+
+  /**
+   * US06 — supprime définitivement un fichier de l'utilisateur : métadonnées
+   * puis contenu sur le disque.
+   *
+   * Un fichier d'un autre utilisateur répond 404, comme un fichier inexistant :
+   * on ne révèle pas qu'il existe.
+   *
+   * La base fait foi : la ligne est supprimée d'abord, le lien ne fonctionne
+   * plus immédiatement. Si l'effacement du disque échoue ensuite, l'erreur est
+   * journalisée (fichier orphelin à nettoyer) sans faire échouer la demande.
+   */
+  async deleteOwned(id: string, ownerId: string): Promise<void> {
+    const file = await this.files.findOneBy({ id, ownerId });
+    if (!file) {
+      throw new NotFoundException(FILE_NOT_FOUND_MESSAGE);
+    }
+
+    await this.files.delete({ id: file.id });
+    try {
+      await this.storage.delete(file.storageKey);
+    } catch (error) {
+      this.logger.error(
+        `Fichier ${file.id} supprimé en base mais pas du disque (${file.storageKey})`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
   }
 
   /** Lien vers la page de téléchargement du front-end (US02). */

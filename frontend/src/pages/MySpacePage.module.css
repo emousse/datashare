@@ -51,3 +51,28 @@
 .empty a {
   color: var(--color-accent-strong);
 }
+
+.success,
+.error {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+}
+
+.success {
+  border-color: #b5d6b9;
+  background: #e8f5ea;
+  color: #1f5e2a;
+}
+
+.error {
+  border-color: #e8a6a6;
+  background: #ffe2e2;
+  color: #9c3333;
+}
+
+/* Paragraphe vide (aucun message) : ne prend pas de place. */
+.section > p[aria-live]:empty {
+  display: none;
+}
