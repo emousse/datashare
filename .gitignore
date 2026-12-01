@@ -6,6 +6,9 @@ build/
 
 # Rapports générés (couverture, tests)
 coverage/
+cypress/downloads/
+cypress/screenshots/
+cypress/videos/
 .nyc_output/
 reports/
 
@@ -27,3 +30,6 @@ logs/
 .vscode/*
 !.vscode/extensions.json
 *.swp
+
+# Résultats bruts des tests de performance (k6)
+perf/results/
