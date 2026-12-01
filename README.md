@@ -40,17 +40,25 @@ npm run start:dev             # API sur http://localhost:3000/api
 cd frontend && npm install && npm run dev         # front sur http://localhost:5173
 ```
 
-## Tests
+## Tests et qualité
 
 ```bash
-cd backend && npm test            # tests unitaires
-cd backend && npm run test:e2e    # tests e2e (base lancée)
-cd frontend && npm test           # tests unitaires et de composants (Vitest)
+cd backend && npm test               # tests unitaires
+cd backend && npm run test:e2e       # tests d'intégration (API + base de test)
+cd backend && npm run test:cov:all   # les deux, avec couverture (seuil 70 %)
+cd frontend && npm test              # tests unitaires et de composants (Vitest)
+cd frontend && npm run e2e           # tests end-to-end Cypress (voir TESTING.md)
 ```
 
-Les tests e2e utilisent une base séparée, `datashare_test` (créée automatiquement sur le
-même serveur PostgreSQL), et un dossier d'envoi temporaire : ils ne touchent jamais aux
-données de développement.
+Les tests d'intégration et E2E utilisent une base séparée, `datashare_test` (créée
+automatiquement sur le même serveur PostgreSQL), et un dossier d'envoi à part : ils ne
+touchent jamais aux données de développement.
+
+Suivi de qualité et de maintenance :
+- [TESTING.md](TESTING.md) — plan de tests, résultats, couverture
+- [SECURITY.md](SECURITY.md) — scan de sécurité et décisions
+- [PERF.md](PERF.md) — test de charge k6, logs structurés, budget front
+- [MAINTENANCE.md](MAINTENANCE.md) — mises à jour, migrations, sauvegardes, correction de bugs
 
 ## Base de données
 
