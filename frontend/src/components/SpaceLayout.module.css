@@ -1,0 +1,121 @@
+/* Maquette « Mon espace » (Desktop - 4) : fond clair, barre latérale en dégradé. */
+.page {
+  display: flex;
+  min-height: 100vh;
+  background: #fff8f3;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 259px;
+  border-right: 2px solid rgba(98, 54, 26, 0.15);
+  background: linear-gradient(153.6deg, #ffb88c 2.3%, #de6262 97.7%);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  padding: 0 32px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.nav {
+  flex: 1;
+  padding: 24px;
+}
+
+.navLink {
+  display: block;
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #803a00;
+  text-decoration: none;
+}
+
+.navLink:global(.active) {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.copyright {
+  margin: 0;
+  padding: 16px 24px;
+  font-family: var(--font-footer);
+  line-height: 24px;
+  color: #f1e9e2;
+  /* Le texte fait exactement la largeur disponible : pas de retour à la ligne. */
+  white-space: nowrap;
+}
+
+.copyright sup {
+  font-size: 0.65em;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 48px;
+  border-bottom: 1px solid rgba(216, 97, 28, 0.29);
+  background: #ffeee3;
+}
+
+.compact {
+  padding: 8px 12px;
+}
+
+.main {
+  padding: 24px;
+}
+
+/* Petits écrans : la barre latérale devient un bandeau en haut. */
+@media (max-width: 768px) {
+  .page {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    border-right: none;
+    border-bottom: 2px solid rgba(98, 54, 26, 0.15);
+  }
+
+  .logo {
+    height: 56px;
+    padding: 0 16px;
+    font-size: 24px;
+  }
+
+  .nav {
+    padding: 8px;
+  }
+
+  .copyright {
+    display: none;
+  }
+
+  .topbar {
+    padding: 12px 16px;
+  }
+
+  .main {
+    padding: 16px;
+  }
+}
