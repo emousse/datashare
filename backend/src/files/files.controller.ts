@@ -2,7 +2,12 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Post,
   Query,
   UploadedFile,
@@ -15,6 +20,8 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiConsumes,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiPayloadTooLargeResponse,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -36,6 +43,7 @@ import { FilesService } from './files.service';
 import { UploadErrorsInterceptor } from './upload-errors.interceptor';
 
 export const NO_FILE_MESSAGE = 'Aucun fichier envoyé.';
+export const INVALID_FILE_ID_MESSAGE = 'Identifiant de fichier invalide.';
 
 @ApiTags('Files')
 @ApiBearerAuth()
@@ -53,6 +61,30 @@ export class FilesController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<FileSummaryDto[]> {
     return this.files.listForOwner(user.id, status);
+  }
+
+  /** Supprimer définitivement un de mes fichiers (US06). */
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Fichier supprimé' })
+  @ApiBadRequestResponse({ description: 'Identifiant invalide' })
+  @ApiUnauthorizedResponse({ description: 'JWT absent, invalide ou expiré' })
+  @ApiNotFoundResponse({
+    description: 'Fichier inexistant ou appartenant à un autre utilisateur',
+  })
+  remove(
+    @Param(
+      'id',
+      new ParseUUIDPipe({
+        version: '4',
+        exceptionFactory: () =>
+          new BadRequestException(INVALID_FILE_ID_MESSAGE),
+      }),
+    )
+    id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<void> {
+    return this.files.deleteOwned(id, user.id);
   }
 
   /** Téléverser un fichier (US01) et obtenir son lien de téléchargement. */
