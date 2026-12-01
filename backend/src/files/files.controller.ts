@@ -2,7 +2,9 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Get,
   Post,
+  Query,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -21,6 +23,7 @@ import {
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedUser } from '../auth/jwt-payload';
+import { FileSummaryDto, ListFilesQueryDto } from './dto/file-list.dto';
 import { UploadFileDto } from './dto/upload-file.dto';
 import { UploadResponseDto } from './dto/upload-response.dto';
 import {
@@ -40,6 +43,17 @@ export const NO_FILE_MESSAGE = 'Aucun fichier envoyé.';
 @UseGuards(JwtAuthGuard)
 export class FilesController {
   constructor(private readonly files: FilesService) {}
+
+  /** Historique de mes fichiers (US05), du plus récent au plus ancien. */
+  @Get()
+  @ApiBadRequestResponse({ description: 'Filtre invalide' })
+  @ApiUnauthorizedResponse({ description: 'JWT absent, invalide ou expiré' })
+  list(
+    @Query() { status }: ListFilesQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<FileSummaryDto[]> {
+    return this.files.listForOwner(user.id, status);
+  }
 
   /** Téléverser un fichier (US01) et obtenir son lien de téléchargement. */
   @Post()
