@@ -10,3 +10,22 @@ export const MAX_EXPIRATION_DAYS = 7;
 
 /** Longueur minimale du mot de passe facultatif d'un fichier. */
 export const FILE_PASSWORD_MIN_LENGTH = 6;
+
+/**
+ * Extensions refusées : fichiers exécutables ou scripts, qui pourraient
+ * servir à diffuser un logiciel malveillant via un lien DataShare.
+ * On contrôle l'extension, pas le type MIME (déclaré par le client, falsifiable).
+ */
+export const FORBIDDEN_EXTENSIONS: readonly string[] = [
+  '.exe',
+  '.bat',
+  '.cmd',
+  '.com',
+  '.msi',
+  '.scr',
+  '.sh',
+  '.ps1',
+  '.vbs',
+  '.js',
+  '.jar',
+];
