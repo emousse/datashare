@@ -69,7 +69,11 @@ describe('Accueil et envoi de fichier (US01)', () => {
     await session.selectOptions(screen.getByLabelText('Expiration'), '3')
     await session.click(screen.getByRole('button', { name: 'Téléverser' }))
 
-    expect(upload).toHaveBeenCalledWith({ file, expiresInDays: 3, password: 'secret' }, 'jwt')
+    expect(upload).toHaveBeenCalledWith(
+      { file, expiresInDays: 3, password: 'secret' },
+      'jwt',
+      expect.any(Function),
+    )
     expect(
       await screen.findByText('Félicitations, ton fichier sera conservé chez nous pendant 3 jours !'),
     ).toBeInTheDocument()
@@ -114,6 +118,20 @@ describe('Accueil et envoi de fichier (US01)', () => {
       'Le mot de passe doit contenir au moins 6 caractères.',
     )
     expect(upload).not.toHaveBeenCalled()
+  })
+
+  it('affiche la progression pendant l’envoi', async () => {
+    vi.spyOn(filesApi, 'uploadFile').mockImplementation((_request, _token, onProgress) => {
+      onProgress?.(0.42)
+      return new Promise(() => undefined) // envoi toujours en cours
+    })
+    const session = await renderLoggedIn()
+
+    await session.upload(screen.getByLabelText('Fichier à partager'), pdf())
+    await session.click(screen.getByRole('button', { name: 'Téléverser' }))
+
+    expect(await screen.findByRole('progressbar', { name: 'Progression de l’envoi' })).toHaveValue(42)
+    expect(screen.getByRole('button', { name: /Téléversement… 42 %/ })).toBeDisabled()
   })
 
   it('affiche l’erreur renvoyée par l’API', async () => {
