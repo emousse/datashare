@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, Outlet } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import Button from './Button'
 import styles from './Layout.module.css'
@@ -7,24 +6,6 @@ import styles from './Layout.module.css'
 /** Structure commune à toutes les pages : en-tête, contenu, pied de page. */
 export default function Layout() {
   const { status, logout } = useAuth()
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const [loggingOut, setLoggingOut] = useState(false)
-
-  // Déconnexion en deux temps : on va d'abord à l'accueil, puis on se
-  // déconnecte une fois l'accueil affiché. Dans l'ordre inverse, la page
-  // protégée (RequireAuth) verrait « déconnecté » et redirigerait vers /login.
-  const handleLogout = () => {
-    setLoggingOut(true)
-    void navigate('/')
-  }
-
-  useEffect(() => {
-    if (loggingOut && pathname === '/') {
-      logout()
-      setLoggingOut(false)
-    }
-  }, [loggingOut, pathname, logout])
 
   return (
     <div className={styles.page}>
@@ -38,7 +19,7 @@ export default function Layout() {
               <Button to="/mon-espace" variant="dark">
                 Mon espace
               </Button>
-              <Button variant="dark" onClick={handleLogout}>
+              <Button variant="dark" onClick={logout}>
                 Déconnexion
               </Button>
             </div>

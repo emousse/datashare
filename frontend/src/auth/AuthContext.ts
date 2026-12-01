@@ -8,6 +8,7 @@ export interface AuthContextValue {
   user: User | null
   token: string | null
   login: (credentials: Credentials) => Promise<void>
+  /** Retourne à l'accueil puis efface la session. */
   logout: () => void
 }
 

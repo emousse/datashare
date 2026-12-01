@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import * as authApi from '../api/auth'
 import { ApiError } from '../api/client'
@@ -25,9 +26,11 @@ function Probe() {
 
 const renderProvider = () =>
   render(
-    <AuthProvider>
-      <Probe />
-    </AuthProvider>,
+    <MemoryRouter>
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>
+    </MemoryRouter>,
   )
 
 describe('AuthProvider', () => {
