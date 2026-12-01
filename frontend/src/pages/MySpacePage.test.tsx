@@ -116,6 +116,50 @@ describe('Mon espace — historique (US05)', () => {
     expect(downloadApi.getDownloadInfo).toHaveBeenCalledWith('tokA')
   })
 
+  describe('suppression (US06)', () => {
+    it('ne supprime rien si l’utilisateur annule la confirmation', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+      const remove = vi.spyOn(filesApi, 'deleteFile')
+      await renderMySpace()
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Supprimer IMG_9210.jpg' }))
+
+      expect(confirm).toHaveBeenCalledWith(expect.stringContaining('« IMG_9210.jpg »'))
+      expect(remove).not.toHaveBeenCalled()
+      expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    })
+
+    it('supprime après confirmation et retire la ligne', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
+      const remove = vi.spyOn(filesApi, 'deleteFile').mockResolvedValue(undefined)
+      await renderMySpace()
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Supprimer IMG_9210.jpg' }))
+
+      expect(remove).toHaveBeenCalledWith('a', 'jwt')
+      expect(await screen.findByText('« IMG_9210.jpg » a été supprimé.')).toBeInTheDocument()
+      expect(screen.getAllByRole('listitem')).toHaveLength(2)
+      expect(screen.queryByText('IMG_9210.jpg')).not.toBeInTheDocument()
+    })
+
+    it('garde la ligne et affiche l’erreur si la suppression échoue', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
+      vi.spyOn(filesApi, 'deleteFile').mockRejectedValue(new ApiError(404, 'Fichier introuvable.'))
+      await renderMySpace()
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Supprimer compo2.mp3' }))
+
+      expect(await screen.findByText('Fichier introuvable.')).toBeInTheDocument()
+      expect(screen.getAllByRole('listitem')).toHaveLength(3)
+    })
+
+    it('ne propose pas de supprimer un fichier expiré', async () => {
+      await renderMySpace()
+      const rows = await screen.findAllByRole('listitem')
+      expect(within(rows[2]).queryByRole('button', { name: /Supprimer/ })).not.toBeInTheDocument()
+    })
+  })
+
   it('déconnecte et ramène à l’accueil', async () => {
     await renderMySpace()
 
