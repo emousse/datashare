@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { StorageModule } from '../storage/storage.module';
 import { StorageService } from '../storage/storage.service';
 import { StoredFile } from './file.entity';
+import { FilesService } from './files.service';
 import { createUploadOptions } from './upload.config';
 
 @Module({
@@ -17,5 +18,6 @@ import { createUploadOptions } from './upload.config';
       useFactory: createUploadOptions,
     }),
   ],
+  providers: [FilesService],
 })
 export class FilesModule {}

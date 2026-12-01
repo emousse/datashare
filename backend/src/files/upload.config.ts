@@ -33,6 +33,9 @@ export function createUploadOptions(storage: StorageService): MulterOptions {
       fileSize: MAX_FILE_SIZE_BYTES,
       files: 1,
     },
+    // Multer lit par défaut les noms de fichiers en latin-1 :
+    // « rapport-été.pdf » deviendrait « rapport-Ã©tÃ©.pdf ».
+    defParamCharset: 'utf8',
     fileFilter: (_request, file, callback) => {
       if (hasForbiddenExtension(file.originalname)) {
         callback(

@@ -51,6 +51,10 @@ describe('createUploadOptions', () => {
     expect(MAX_FILE_SIZE_BYTES).toBe(1_073_741_824);
   });
 
+  it('lit les noms de fichiers en UTF-8 (accents)', () => {
+    expect(options.defParamCharset).toBe('utf8');
+  });
+
   it('accepte un fichier autorisé', () => {
     const callback = jest.fn();
     options.fileFilter!(request, file('rapport.pdf'), callback);
