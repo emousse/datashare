@@ -5,6 +5,10 @@ les colonnes nécessaires (propriétaire facultatif, mot de passe, tags) sont pr
 maintenant pour ne pas devoir migrer le schéma plus tard, même si elles ne sont pas toutes
 utilisées dans le MVP.
 
+> **Réalisé dans le MVP :** les tables `users` et `files` (migrations `CreateUsers` et
+> `CreateFiles`), avec `owner_id` facultatif pour l'envoi anonyme futur. La table `file_tags`
+> est conçue mais **pas encore créée** : elle sera ajoutée par une migration avec US08.
+
 ## MCD (Merise)
 
 ```mermaid
@@ -101,6 +105,6 @@ erDiagram
 
 | Index | Utilité |
 |---|---|
-| `files (owner_id, uploaded_at DESC)` | Historique d'un utilisateur, du plus récent au plus ancien (US05) |
+| `files (owner_id, uploaded_at)` | Historique d'un utilisateur, du plus récent au plus ancien (US05) : PostgreSQL parcourt l'index dans les deux sens |
 | `files (expires_at)` | Purge quotidienne des fichiers expirés (US10) |
 | `download_token` et `email` | Déjà indexés par leur contrainte `UNIQUE` |
