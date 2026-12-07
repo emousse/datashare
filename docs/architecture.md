@@ -6,19 +6,21 @@
 flowchart LR
     U(["👤 Utilisateur<br/>(navigateur)"])
 
+    FE["<b>Front-end</b><br/>React + Vite<br/>(SPA, fichiers statiques)"]
+    subgraph API["Processus Node.js"]
+        direction TB
+        BE["<b>Back-end</b><br/>API REST NestJS"]
+        CRON["<b>Tâche planifiée</b><br/>@nestjs/schedule<br/>purge chaque nuit à 3 h"]
+    end
+    FS[/"<b>Stockage fichiers</b><br/>disque local<br/>UPLOAD_DIR"/]
     subgraph Docker["Docker Compose"]
-        direction LR
-        FE["<b>Front-end</b><br/>React + Vite<br/>(SPA servie par Nginx)"]
-        BE["<b>Back-end</b><br/>API REST NestJS<br/>(Node.js)"]
-        DB[("<b>PostgreSQL</b><br/>utilisateurs,<br/>métadonnées fichiers")]
-        FS[/"<b>Stockage fichiers</b><br/>volume Docker<br/>/data/uploads"/]
-        CRON["<b>Tâche planifiée</b><br/>@nestjs/schedule, dans le<br/>processus de l'API<br/>purge quotidienne"]
+        DB[("<b>PostgreSQL 17</b><br/>utilisateurs,<br/>métadonnées fichiers")]
     end
 
     U -- "HTTPS<br/>pages HTML/JS" --> FE
     U -- "HTTPS · JSON / multipart<br/>Authorization: Bearer JWT" --> BE
-    BE -- "SQL (TypeORM)<br/>réseau Docker interne" --> DB
-    BE -- "lecture / écriture<br/>flux (streams)" --> FS
+    BE -- "SQL (TypeORM)<br/>port local uniquement" --> DB
+    BE -- "lecture / écriture<br/>en flux (streams)" --> FS
     CRON -. "supprime les fichiers expirés" .-> DB
     CRON -. "supprime les fichiers expirés" .-> FS
 ```
@@ -32,17 +34,23 @@ flowchart LR
 | Parallélogramme | Stockage de fichiers |
 | Flèche pleine | Requête synchrone |
 | Flèche pointillée | Traitement planifié (asynchrone) |
-| Cadre « Docker Compose » | Services lancés ensemble, sur un réseau interne |
+| Cadre « Processus Node.js » | Briques exécutées dans le même processus |
+| Cadre « Docker Compose » | Service lancé en conteneur (`docker compose up -d db`) |
+
+> **MVP et cible de production.** Dans le prototype, seule la base tourne dans Docker ; l'API
+> et le front sont lancés avec Node.js (voir README). En production, le front compilé
+> (`frontend/dist`) serait servi par un serveur web (Nginx) qui termine le HTTPS et transmet
+> `/api` à l'API, et le stockage serait un volume persistant ou un service objet (S3).
 
 ## Rôle de chaque brique
 
 | Brique | Rôle |
 |---|---|
 | **Front-end React** | Interface de l'application (maquettes Figma) : envoi, téléchargement, connexion, « Mon espace ». Stocke le JWT et l'envoie dans l'en-tête `Authorization`. Valide les saisies avant envoi. |
-| **API NestJS** | Toute la logique métier : authentification, contrôle des droits, validation des entrées (taille, extensions, mots de passe, expiration), génération des tokens de téléchargement. Organisée en modules : `AuthModule`, `UsersModule`, `FilesModule`, `DownloadModule`, `StorageModule`. |
+| **API NestJS** | Toute la logique métier : authentification, contrôle des droits, validation des entrées (taille, extensions, mots de passe, expiration), génération des tokens de téléchargement. Organisée en modules : `AuthModule`, `UsersModule`, `FilesModule` (envoi, historique, suppression, téléchargement, purge), `StorageModule`, `HealthModule`. |
 | **PostgreSQL** | Stocke les utilisateurs et les **métadonnées** des fichiers (nom, taille, token, expiration…), pas leur contenu. |
-| **Stockage fichiers** | Contenu binaire des fichiers, sur disque (volume Docker). L'accès passe par une interface `StorageService` : on pourra la remplacer par AWS S3 sans toucher au reste du code. |
-| **Tâche planifiée** | Exécutée par l'API elle-même (pas de service séparé). Une fois par jour, supprime les fichiers expirés (contenu + métadonnées) — US10. |
+| **Stockage fichiers** | Contenu binaire des fichiers, sur disque (`UPLOAD_DIR`), sous un nom interne aléatoire (UUID). L'accès passe par une interface `StorageService` : on pourra la remplacer par AWS S3 sans toucher au reste du code. |
+| **Tâche planifiée** | Exécutée par l'API elle-même (pas de service séparé). Chaque nuit à 3 h (heure de Paris), supprime les fichiers expirés (contenu + métadonnées) — US10. |
 
 ## Flux principaux
 
@@ -97,5 +105,5 @@ sequenceDiagram
 - **JWT** signé (HS256), durée de vie courte, envoyé dans `Authorization: Bearer …`.
 - Mots de passe utilisateurs et fichiers **hashés avec bcrypt** (jamais stockés en clair).
 - Token de téléchargement **aléatoire et non prévisible** (32 octets, `crypto.randomBytes`), distinct de l'identifiant en base.
-- Base de données et stockage **non exposés** hors du réseau Docker : seule l'API y accède.
+- Base de données et stockage **non exposés** : le port PostgreSQL n'écoute que sur la machine locale, et seuls l'API et ses jetons donnent accès aux fichiers.
 - **CORS** limité à l'origine du front-end.
